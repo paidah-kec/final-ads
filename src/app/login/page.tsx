@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Building2, Lock, Eye, EyeOff, AlertCircle, ShieldCheck } from 'lucide-react';
+import { Building2, Lock, Eye, EyeOff, ShieldCheck, Loader2 } from 'lucide-react';
+import AlertBanner from '@/components/AlertBanner';
 
 export default function LoginPage() {
   const [username, setUsername] = useState('');
@@ -46,32 +47,46 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-between bg-slate-50 p-4">
-      <div className="max-w-md w-full mx-auto my-auto bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0">
-            <Building2 className="w-5 h-5" />
+    <div className="relative min-h-screen flex flex-col justify-between p-4 sm:p-6 overflow-hidden">
+      {/* Decorative soft floating blobs (transform-only, reduced-motion safe) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed -top-24 -left-24 w-96 h-96 rounded-full bg-blush-200/75 blur-3xl animate-blob-a"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed -bottom-28 -right-24 w-[28rem] h-[28rem] rounded-full bg-blush-300/45 blur-3xl animate-blob-b"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed top-1/3 right-1/4 w-64 h-64 rounded-full bg-peach-bg/80 blur-3xl animate-blob-a"
+        style={{ animationDelay: '-5s' }}
+      />
+
+      <div className="relative z-10 max-w-md w-full mx-auto my-auto card-glass p-6 sm:p-9 animate-fade-up">
+        <div className="flex items-start gap-3.5 mb-7">
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blush-400 to-blush-600 text-white flex items-center justify-center shrink-0 shadow-btn-primary">
+            <Building2 className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-slate-900 leading-tight">
+            <h1 className="text-xl font-extrabold text-ink-primary leading-snug tracking-tight">
               Sistem Penyewaan Kamar Kos Nabila
             </h1>
-            <p className="text-xs text-slate-500">
+            <p className="text-[13px] text-ink-secondary mt-1">
               Silakan masuk menggunakan akun terdaftar untuk mengakses sistem.
             </p>
           </div>
         </div>
 
         {error && (
-          <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 flex items-start gap-2 text-xs text-red-700">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{error}</span>
-          </div>
+          <AlertBanner type="error" className="mb-5">
+            {error}
+          </AlertBanner>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="label">
               Username
             </label>
             <input
@@ -79,13 +94,13 @@ export default function LoginPage() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Contoh: pemilik_nabila"
-              className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+              className="input"
               required
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="label">
               Kata Sandi
             </label>
             <div className="relative">
@@ -94,16 +109,16 @@ export default function LoginPage() {
                 value={kataSandi}
                 onChange={(e) => setKataSandi(e.target.value)}
                 placeholder="Masukkan kata sandi"
-                className="w-full px-3 py-2 pr-10 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900"
+                className="input pr-12"
                 required
               />
               <button
                 type="button"
                 onClick={() => setShowPass(!showPass)}
-                className="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600"
+                className="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 rounded-xl flex items-center justify-center text-ink-muted hover:text-ink-primary hover:bg-blush-100/70 transition-colors"
                 aria-label="Tampilkan kata sandi"
               >
-                {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showPass ? <EyeOff className="w-[18px] h-[18px]" /> : <Eye className="w-[18px] h-[18px]" />}
               </button>
             </div>
           </div>
@@ -111,44 +126,50 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 px-4 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg flex items-center justify-center gap-2 disabled:opacity-50"
+            className="btn-primary w-full min-h-[46px] mt-1"
           >
-            <Lock className="w-4 h-4" />
+            {loading ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Lock className="w-4 h-4" />
+            )}
             <span>{loading ? 'Memproses...' : 'Masuk'}</span>
           </button>
         </form>
 
-        <div className="mt-5 p-3 rounded-lg bg-slate-50 border border-slate-200 flex items-start gap-2 text-xs text-slate-600">
-          <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-          <span>
+        <div className="mt-6 p-3.5 rounded-2xl bg-blush-50/90 border border-blush-200/80 flex items-start gap-2.5 text-[13px] text-ink-secondary">
+          <div className="icon-chip w-7 h-7 rounded-xl mt-0.5">
+            <ShieldCheck className="w-4 h-4" />
+          </div>
+          <span className="leading-relaxed">
             Hak akses ditentukan otomatis berdasarkan akun pengguna:{' '}
-            <strong>Pemilik, Pengelola, atau Penyewa</strong>.
+            <strong className="text-ink-primary">Pemilik, Pengelola, atau Penyewa</strong>.
           </span>
         </div>
 
-        <div className="mt-4 pt-4 border-t border-slate-200">
-          <p className="text-[11px] font-semibold text-slate-500 mb-2">
+        <div className="mt-5 pt-5 border-t border-blush-200/75">
+          <p className="text-xs font-semibold text-ink-secondary mb-2.5">
             Akun Demo (kata sandi: 123456):
           </p>
           <div className="grid grid-cols-3 gap-2">
             <button
               type="button"
               onClick={() => fillDemo('pemilik_nabila')}
-              className="px-2 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 rounded-md font-medium text-slate-700"
+              className="btn-soft btn-sm min-h-[44px] sm:min-h-[38px] justify-center"
             >
               Pemilik
             </button>
             <button
               type="button"
               onClick={() => fillDemo('pengelola_nabila')}
-              className="px-2 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 rounded-md font-medium text-slate-700"
+              className="btn-soft btn-sm min-h-[44px] sm:min-h-[38px] justify-center"
             >
               Pengelola
             </button>
             <button
               type="button"
               onClick={() => fillDemo('budi_k01')}
-              className="px-2 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 rounded-md font-medium text-slate-700"
+              className="btn-soft btn-sm min-h-[44px] sm:min-h-[38px] justify-center"
             >
               Penyewa
             </button>
@@ -156,7 +177,7 @@ export default function LoginPage() {
         </div>
       </div>
 
-      <footer className="text-center text-xs text-slate-400 py-2">
+      <footer className="relative z-10 text-center text-xs font-medium text-ink-secondary py-3">
         Kos Nabila · 12 Kamar (3 × 5 m) · Depan Kantor Lurah Samata
       </footer>
     </div>
