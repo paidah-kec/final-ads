@@ -3,12 +3,335 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 15, 23, 42;
-  --background-rgb: 248, 250, 252;
+  /* Palet Brand Pink Kos Nabila (#F4CCCC) */
+  --blush-50: #fff5f5;
+  --blush-100: #fbe4e4;
+  --blush-200: #f4cccc;
+  --blush-300: #e8a5ad;
+  --blush-400: #c96b7b;
+  /* Tombol utama dengan teks putih (kontras 4.75:1, lolos WCAG AA) */
+  --blush-500: #b55466;
+  /* Teks/ikon aksen gelap (kontras 5.48:1 di #FFF5F5, 5.86:1 teks putih) */
+  --blush-600: #9e4a5a;
+  --blush-700: #843949;
+
+  --blush-50-rgb: 255 245 245;
+  --blush-100-rgb: 251 228 228;
+  --blush-200-rgb: 244 204 204;
+  --blush-300-rgb: 232 165 173;
+  --blush-400-rgb: 201 107 123;
+  --blush-500-rgb: 181 84 102;
+  --blush-600-rgb: 158 74 90;
+  --blush-700-rgb: 132 57 73;
+
+  /* Tipografi */
+  --ink-primary: #4a2c32;
+  --ink-secondary: #6e4f55;
+  --ink-muted: #7a565d;
+
+  --ink-primary-rgb: 74 44 50;
+  --ink-secondary-rgb: 110 79 85;
+  --ink-muted-rgb: 122 86 93;
+
+  /* Status Semantik Pastel (semua lolos kontras WCAG AA >= 4.5:1) */
+  --status-mint-bg: #e8f6ee;
+  --status-mint-border: #bce3cc;
+  --status-mint-text: #1f5b42;
+  --status-mint-icon: #2d6a4f;
+
+  --status-mint-bg-rgb: 232 246 238;
+  --status-mint-border-rgb: 188 227 204;
+  --status-mint-text-rgb: 31 91 66;
+  --status-mint-icon-rgb: 45 106 79;
+
+  --status-peach-bg: #fef3e2;
+  --status-peach-border: #f5d8a7;
+  --status-peach-text: #8a4e0b;
+  --status-peach-icon: #9a5b13;
+
+  --status-peach-bg-rgb: 254 243 226;
+  --status-peach-border-rgb: 245 216 167;
+  --status-peach-text-rgb: 138 78 11;
+  --status-peach-icon-rgb: 154 91 19;
+
+  --status-berry-bg: #fdecef;
+  --status-berry-border: #f2bcc6;
+  --status-berry-text: #8c2233;
+  --status-berry-icon: #b83a4b;
+
+  --status-berry-bg-rgb: 253 236 239;
+  --status-berry-border-rgb: 242 188 198;
+  --status-berry-text-rgb: 140 34 51;
+  --status-berry-icon-rgb: 184 58 75;
+
+  --status-plum-bg: #f3eef5;
+  --status-plum-border: #decfe4;
+  --status-plum-text: #5e4554;
+
+  --status-plum-bg-rgb: 243 238 245;
+  --status-plum-border-rgb: 222 207 228;
+  --status-plum-text-rgb: 94 69 84;
+
+  /* Legacy vars mapped cleanly */
+  --foreground-rgb: 74, 44, 50;
+  --background-rgb: 255, 245, 245;
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: rgb(var(--background-rgb));
-  overflow-x: hidden;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    color: var(--ink-primary);
+    background-color: var(--blush-50);
+    background-image:
+      radial-gradient(ellipse 80% 50% at 0% 0%, rgba(244, 204, 204, 0.38), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 100% 100%, rgba(232, 165, 173, 0.25), transparent 60%),
+      linear-gradient(180deg, var(--blush-50) 0%, var(--blush-100) 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  ::selection {
+    background-color: var(--blush-200);
+    color: var(--ink-primary);
+  }
+}
+
+@layer components {
+  /* Kartu & Permukaan Glass */
+  .card {
+    @apply bg-white/85 backdrop-blur-md border border-blush-200/90 rounded-2xl shadow-rose-sm transition-[transform,box-shadow] duration-200;
+  }
+
+  .card-hover {
+    @apply hover:-translate-y-0.5 hover:shadow-rose-md;
+  }
+
+  .card-glass {
+    @apply bg-white/80 backdrop-blur-xl border border-white/90 rounded-3xl shadow-rose-lg;
+  }
+
+  .card-header {
+    @apply px-5 py-3.5 border-b border-blush-100 bg-blush-50/75;
+  }
+
+  /* Tombol (target sentuh min 44px di mobile) */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 min-h-[44px] md:min-h-[40px] px-4 py-2 rounded-xl text-[13px] md:text-sm font-semibold leading-none transition-[transform,background-color,box-shadow,color,border-color] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blush-400 focus-visible:ring-offset-2 focus-visible:ring-offset-blush-50 disabled:opacity-55 disabled:pointer-events-none cursor-pointer;
+  }
+
+  .btn-sm {
+    @apply min-h-[40px] sm:min-h-[34px] px-3 py-1.5 text-[13px] rounded-xl;
+  }
+
+  .btn-primary {
+    @apply btn bg-blush-500 hover:bg-blush-600 text-white shadow-btn-primary;
+  }
+
+  .btn-secondary {
+    @apply btn bg-white/95 hover:bg-blush-50 text-ink-primary border border-blush-300/75 shadow-rose-xs;
+  }
+
+  .btn-soft {
+    @apply btn bg-blush-100 hover:bg-blush-200 text-ink-primary border border-blush-300/50;
+  }
+
+  .btn-mint {
+    @apply btn bg-mint-icon hover:bg-mint-text text-white shadow-rose-xs;
+  }
+
+  .btn-danger {
+    @apply btn bg-berry-icon hover:bg-berry-text text-white shadow-rose-xs;
+  }
+
+  .btn-danger-outline {
+    @apply btn bg-berry-bg hover:bg-[#fad6dd] text-berry-text border border-berry-border;
+  }
+
+  /* Filter Pill */
+  .filter-chip {
+    @apply inline-flex items-center justify-center min-h-[40px] md:min-h-[36px] px-3.5 py-1.5 rounded-full text-[13px] font-semibold transition-[transform,background-color,color,box-shadow,border-color] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blush-400;
+  }
+
+  .filter-chip-active {
+    @apply filter-chip bg-blush-600 text-white shadow-rose-xs;
+  }
+
+  .filter-chip-idle {
+    @apply filter-chip bg-blush-50/90 text-ink-secondary border border-blush-200 hover:bg-blush-100 hover:text-ink-primary;
+  }
+
+  /* Form Inputs */
+  .label {
+    @apply block text-[13px] font-semibold text-ink-primary mb-1.5;
+  }
+
+  .input {
+    @apply w-full min-h-[44px] md:min-h-[42px] px-3.5 py-2.5 text-sm text-ink-primary placeholder:text-ink-muted/75 bg-white/95 border border-blush-300/80 rounded-xl transition-[border-color,box-shadow,background-color] duration-150 focus:outline-none focus:border-blush-500 focus:ring-2 focus:ring-blush-200 disabled:bg-blush-100/60 disabled:text-ink-muted disabled:cursor-not-allowed;
+  }
+
+  .select-status {
+    @apply min-h-[40px] md:min-h-[34px] px-3 py-1 rounded-full text-xs font-semibold border transition-[border-color,box-shadow] duration-150 focus:outline-none focus:ring-2 focus:ring-blush-200 cursor-pointer;
+  }
+
+  .checkbox-rose {
+    @apply w-5 h-5 rounded-md border border-blush-300 accent-blush-500 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 shrink-0;
+  }
+
+  .radio-rose {
+    @apply w-4 h-4 accent-blush-500 cursor-pointer shrink-0;
+  }
+
+  /* Badge Status Pastel */
+  .badge {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold leading-none whitespace-nowrap border;
+  }
+
+  .badge-mint {
+    @apply badge bg-mint-bg text-mint-text border-mint-border;
+  }
+
+  .badge-peach {
+    @apply badge bg-peach-bg text-peach-text border-peach-border;
+  }
+
+  .badge-berry {
+    @apply badge bg-berry-bg text-berry-text border-berry-border;
+  }
+
+  .badge-plum {
+    @apply badge bg-plum-bg text-plum-text border-plum-border;
+  }
+
+  .badge-rose {
+    @apply badge bg-blush-100 text-blush-600 border-blush-200;
+  }
+
+  .badge-brand {
+    @apply badge bg-blush-600 text-white border-blush-600;
+  }
+
+  /* Tabel */
+  .table-wrap {
+    @apply overflow-x-auto;
+  }
+
+  .table-base {
+    @apply w-full text-left text-[13px] md:text-sm;
+  }
+
+  .table-head {
+    @apply bg-blush-50/90 border-b border-blush-200 text-ink-secondary text-xs uppercase tracking-wider;
+  }
+
+  .table-th {
+    @apply py-3.5 px-4 font-semibold whitespace-nowrap;
+  }
+
+  .table-tbody {
+    @apply divide-y divide-blush-100;
+  }
+
+  .table-row {
+    @apply transition-colors duration-150 hover:bg-blush-50/80;
+  }
+
+  .table-td {
+    @apply py-3.5 px-4 text-ink-primary;
+  }
+
+  /* Mobile Stacked Card inside Table Containers */
+  .mobile-card-list {
+    @apply md:hidden divide-y divide-blush-100;
+  }
+
+  .mobile-card-item {
+    @apply p-4 space-y-2.5 bg-white/60;
+  }
+
+  /* Chip Ikon Bulat */
+  .icon-chip {
+    @apply inline-flex items-center justify-center rounded-2xl bg-blush-100 text-blush-600 shrink-0;
+  }
+
+  .icon-chip-mint {
+    @apply inline-flex items-center justify-center rounded-2xl bg-mint-bg text-mint-icon shrink-0;
+  }
+
+  .icon-chip-peach {
+    @apply inline-flex items-center justify-center rounded-2xl bg-peach-bg text-peach-icon shrink-0;
+  }
+
+  .icon-chip-berry {
+    @apply inline-flex items-center justify-center rounded-2xl bg-berry-bg text-berry-icon shrink-0;
+  }
+
+  /* Nominal Rupiah */
+  .nominal {
+    @apply tabular-nums tracking-tight font-bold;
+  }
+
+  /* Alert / Feedback */
+  .alert-base {
+    @apply mb-5 px-4 py-3.5 rounded-2xl border text-[13px] md:text-sm font-medium flex items-start gap-2.5 shadow-rose-xs animate-alert-slide;
+  }
+
+  .alert-success {
+    @apply alert-base bg-mint-bg border-mint-border text-mint-text;
+  }
+
+  .alert-warn {
+    @apply alert-base bg-peach-bg border-peach-border text-peach-text;
+  }
+
+  .alert-error {
+    @apply alert-base bg-berry-bg border-berry-border text-berry-text;
+  }
+
+  /* Form Inline Panel */
+  .form-panel {
+    @apply card p-5 md:p-6 mb-5 animate-panel-reveal;
+  }
+
+  /* Skeleton Shimmer (transform-only) */
+  .skeleton {
+    @apply relative overflow-hidden rounded-xl bg-blush-100/80;
+  }
+
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.7) 50%,
+      transparent 100%
+    );
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+}
+
+/* Hormati preferensi pengguna untuk mengurangi gerakan */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .skeleton::after {
+    animation: none !important;
+    display: none;
+  }
 }
