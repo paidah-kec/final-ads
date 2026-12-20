@@ -1,4 +1,4 @@
-// File: D:\SAMPUL SEMESTER 5\FINAL ADS\src\app\api\kamar\route.ts
+// File: /home/antigravity/paidah-kec/final-ads/src/app/api/kamar/route.ts
 import * as entry from '../../../../../src/app/api/kamar/route.js'
 import type { NextRequest } from 'next/server.js'
 

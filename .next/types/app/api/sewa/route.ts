@@ -1,4 +1,4 @@
-// File: D:\SAMPUL SEMESTER 5\FINAL ADS\src\app\api\sewa\route.ts
+// File: /home/antigravity/paidah-kec/final-ads/src/app/api/sewa/route.ts
 import * as entry from '../../../../../src/app/api/sewa/route.js'
 import type { NextRequest } from 'next/server.js'
 
