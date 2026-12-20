@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/tagihan-saya/layout,_N_T_/tagihan-saya/page,_N_T_/tagihan-saya"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/c624e03e6fdfeb05f60596d166e16de273edf7645a3c53af67bf311161464841/$/tagihan-saya",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/tagihan-saya/page"
+    },
+    "isFallback": false
+  }
+}

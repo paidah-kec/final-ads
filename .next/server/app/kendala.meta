@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/kendala/layout,_N_T_/kendala/page,_N_T_/kendala"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/cb0207efb6363c265abb81338768befe0c87a7a8f6b4dd937822776e1a217f87/$/kendala",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/kendala/page"
+    },
+    "isFallback": false
+  }
+}

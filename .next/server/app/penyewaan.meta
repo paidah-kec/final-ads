@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/penyewaan/layout,_N_T_/penyewaan/page,_N_T_/penyewaan"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/20af57ce150aa3395f1be1f274eb5c199f116db44e96754f1d7a5540a220b0fd/$/penyewaan",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/penyewaan/page"
+    },
+    "isFallback": false
+  }
+}

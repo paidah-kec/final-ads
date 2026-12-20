@@ -1,0 +1,15 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/kamar/layout,_N_T_/kamar/page,_N_T_/kamar"
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/780af02146c7ee835c3a4b4ae17d132bfbb5dc459ce28e0a3555d5b41272b2d7/$/kamar",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/kamar/page"
+    },
+    "isFallback": false
+  }
+}

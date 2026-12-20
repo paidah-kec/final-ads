@@ -1,0 +1,107 @@
+{
+  "version": 3,
+  "pages404": true,
+  "caseSensitive": false,
+  "basePath": "",
+  "redirects": [
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "internal": true,
+      "statusCode": 308,
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
+    }
+  ],
+  "headers": [],
+  "rewrites": {
+    "beforeFiles": [],
+    "afterFiles": [],
+    "fallback": []
+  },
+  "dynamicRoutes": [],
+  "staticRoutes": [
+    {
+      "page": "/",
+      "regex": "^/(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/(?:/)?$"
+    },
+    {
+      "page": "/_not-found",
+      "regex": "^/_not\\-found(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_not\\-found(?:/)?$"
+    },
+    {
+      "page": "/kamar",
+      "regex": "^/kamar(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/kamar(?:/)?$"
+    },
+    {
+      "page": "/kendala",
+      "regex": "^/kendala(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/kendala(?:/)?$"
+    },
+    {
+      "page": "/laporan",
+      "regex": "^/laporan(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/laporan(?:/)?$"
+    },
+    {
+      "page": "/login",
+      "regex": "^/login(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/login(?:/)?$"
+    },
+    {
+      "page": "/pembayaran",
+      "regex": "^/pembayaran(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/pembayaran(?:/)?$"
+    },
+    {
+      "page": "/penyewa",
+      "regex": "^/penyewa(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/penyewa(?:/)?$"
+    },
+    {
+      "page": "/penyewaan",
+      "regex": "^/penyewaan(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/penyewaan(?:/)?$"
+    },
+    {
+      "page": "/tagihan",
+      "regex": "^/tagihan(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tagihan(?:/)?$"
+    },
+    {
+      "page": "/tagihan-saya",
+      "regex": "^/tagihan\\-saya(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/tagihan\\-saya(?:/)?$"
+    }
+  ],
+  "dataRoutes": [],
+  "rsc": {
+    "header": "rsc",
+    "varyHeader": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+    "prefetchHeader": "next-router-prefetch",
+    "didPostponeHeader": "x-nextjs-postponed",
+    "contentTypeHeader": "text/x-component",
+    "suffix": ".rsc",
+    "prefetchSuffix": ".prefetch.rsc",
+    "prefetchSegmentHeader": "next-router-segment-prefetch",
+    "prefetchSegmentSuffix": ".segment.rsc",
+    "prefetchSegmentDirSuffix": ".segments"
+  },
+  "rewriteHeaders": {
+    "pathHeader": "x-nextjs-rewritten-path",
+    "queryHeader": "x-nextjs-rewritten-query"
+  }
+}
