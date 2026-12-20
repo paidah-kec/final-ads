@@ -1,4 +1,4 @@
-// File: D:\SAMPUL SEMESTER 5\FINAL ADS\src\app\penyewa\page.tsx
+// File: /home/antigravity/paidah-kec/final-ads/src/app/penyewa/page.tsx
 import * as entry from '../../../../src/app/penyewa/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

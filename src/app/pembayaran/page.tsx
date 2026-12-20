@@ -3,7 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import AppShell from '@/components/AppShell';
 import { formatDateId, formatRupiah } from '@/lib/format';
-import { AlertTriangle, CheckCircle2, CreditCard } from 'lucide-react';
+import { CreditCard } from 'lucide-react';
+import AlertBanner from '@/components/AlertBanner';
+import EmptyState from '@/components/EmptyState';
 
 interface TagihanItem {
   id_tagihan: number;
@@ -95,40 +97,31 @@ export default function PembayaranPage() {
       title="Pencatatan Pembayaran"
       subtitle="Catat pembayaran sewa dalam maksimal 5 langkah (KNF-04)"
     >
-      {msg && (
-        <div className="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-800 flex items-start gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>{msg}</span>
-        </div>
-      )}
-      {warn && (
-        <div className="mb-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800 flex items-start gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>{warn}</span>
-        </div>
-      )}
-      {err && (
-        <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
-          {err}
-        </div>
-      )}
+      {msg && <AlertBanner type="success">{msg}</AlertBanner>}
+      {warn && <AlertBanner type="warn">{warn}</AlertBanner>}
+      {err && <AlertBanner type="error">{err}</AlertBanner>}
 
-      <div className="bg-white border border-slate-200 rounded-xl p-5 mb-6">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <CreditCard className="w-4 h-4" />
+      <div className="card p-5 sm:p-6 mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-5 pb-3 border-b border-blush-100">
+          <h2 className="text-[15px] font-bold text-ink-primary flex items-center gap-2.5">
+            <span className="icon-chip w-9 h-9 rounded-xl">
+              <CreditCard className="w-4 h-4" />
+            </span>
             <span>Formulir Pencatatan Pembayaran Sewa</span>
           </h2>
-          <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">
+          <span className="badge-rose">
             Maks. 5 Langkah · Target ≤ 2 Menit
           </span>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {/* Langkah 1 */}
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Langkah 1 — Pilih Tagihan yang Akan Dibayar
+            <label className="label flex items-center gap-2">
+              <span className="w-5 h-5 rounded-full bg-blush-600 text-white text-[11px] font-bold inline-flex items-center justify-center shrink-0">
+                1
+              </span>
+              <span>Langkah 1 — Pilih Tagihan yang Akan Dibayar</span>
             </label>
             <select
               value={idTagihan}
@@ -137,7 +130,7 @@ export default function PembayaranPage() {
                 const found = belumLunas.find((t) => String(t.id_tagihan) === e.target.value);
                 if (found) setJumlahBayar(String(found.nominal));
               }}
-              className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+              className="input"
               required
             >
               <option value="">-- Pilih Tagihan Belum Lunas --</option>
@@ -147,33 +140,38 @@ export default function PembayaranPage() {
                 </option>
               ))}
             </select>
-            <p className="text-[11px] text-slate-500 mt-1">
+            <p className="text-xs text-ink-secondary mt-1.5">
               Pencegahan ganda: tagihan berstatus Lunas dinonaktifkan dari pilihan.
             </p>
           </div>
 
-          {/* Langkah 2 */}
+          {/* Preview Tagihan Terpilih */}
           {selectedTagihan && (
-            <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div className="p-4 rounded-2xl bg-gradient-to-r from-blush-50 to-blush-100/75 border border-blush-200 grid grid-cols-1 sm:grid-cols-3 gap-3 text-[13px] animate-panel-reveal">
               <div>
-                <span className="text-slate-500">Nama Penyewa:</span>
-                <p className="font-bold text-slate-900">{selectedTagihan.nama_penyewa}</p>
+                <span className="text-ink-secondary text-xs font-medium">Nama Penyewa:</span>
+                <p className="font-bold text-ink-primary text-sm mt-0.5">{selectedTagihan.nama_penyewa}</p>
               </div>
               <div>
-                <span className="text-slate-500">Nomor Kamar:</span>
-                <p className="font-bold text-slate-900">{selectedTagihan.no_kamar}</p>
+                <span className="text-ink-secondary text-xs font-medium">Nomor Kamar:</span>
+                <p className="font-bold text-blush-600 text-sm mt-0.5">{selectedTagihan.no_kamar}</p>
               </div>
               <div>
-                <span className="text-slate-500">Nominal Tagihan:</span>
-                <p className="font-bold text-emerald-700">{formatRupiah(selectedTagihan.nominal)}</p>
+                <span className="text-ink-secondary text-xs font-medium">Nominal Tagihan:</span>
+                <p className="font-extrabold text-mint-text text-lg nominal mt-0.5">
+                  {formatRupiah(selectedTagihan.nominal)}
+                </p>
               </div>
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Langkah 2 — Jumlah Pembayaran (Rp)
+              <label className="label flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-blush-600 text-white text-[11px] font-bold inline-flex items-center justify-center shrink-0">
+                  2
+                </span>
+                <span>Langkah 2 — Jumlah Pembayaran (Rp)</span>
               </label>
               <input
                 type="number"
@@ -181,31 +179,48 @@ export default function PembayaranPage() {
                 value={jumlahBayar}
                 onChange={(e) => setJumlahBayar(e.target.value)}
                 placeholder="500000"
-                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                className="input font-semibold nominal"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Langkah 3 — Pilih Metode Pembayaran
+              <label className="label flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-blush-600 text-white text-[11px] font-bold inline-flex items-center justify-center shrink-0">
+                  3
+                </span>
+                <span>Langkah 3 — Pilih Metode Pembayaran</span>
               </label>
-              <div className="flex gap-3 pt-1">
-                <label className="flex items-center gap-2 text-xs cursor-pointer">
+              <div className="flex flex-wrap gap-2.5 pt-0.5">
+                <label
+                  className={`flex items-center gap-2.5 min-h-[44px] md:min-h-[42px] px-3.5 py-2 rounded-xl border text-[13px] font-semibold cursor-pointer transition-[background-color,border-color,box-shadow] duration-150 flex-1 min-w-[160px] ${
+                    metode === 'Tunai'
+                      ? 'bg-blush-100/90 border-blush-500 text-ink-primary shadow-rose-xs'
+                      : 'bg-white/90 border-blush-200 text-ink-secondary hover:bg-blush-50'
+                  }`}
+                >
                   <input
                     type="radio"
                     name="metode"
                     checked={metode === 'Tunai'}
                     onChange={() => setMetode('Tunai')}
+                    className="radio-rose"
                   />
                   <span>Tunai (bukti opsional)</span>
                 </label>
-                <label className="flex items-center gap-2 text-xs cursor-pointer">
+                <label
+                  className={`flex items-center gap-2.5 min-h-[44px] md:min-h-[42px] px-3.5 py-2 rounded-xl border text-[13px] font-semibold cursor-pointer transition-[background-color,border-color,box-shadow] duration-150 flex-1 min-w-[160px] ${
+                    metode === 'Transfer'
+                      ? 'bg-blush-100/90 border-blush-500 text-ink-primary shadow-rose-xs'
+                      : 'bg-white/90 border-blush-200 text-ink-secondary hover:bg-blush-50'
+                  }`}
+                >
                   <input
                     type="radio"
                     name="metode"
                     checked={metode === 'Transfer'}
                     onChange={() => setMetode('Transfer')}
+                    className="radio-rose"
                   />
                   <span>Transfer (bukti wajib)</span>
                 </label>
@@ -213,20 +228,23 @@ export default function PembayaranPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Langkah 4 — Tanggal Pembayaran
+              <label className="label flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-blush-600 text-white text-[11px] font-bold inline-flex items-center justify-center shrink-0">
+                  4
+                </span>
+                <span>Langkah 4 — Tanggal Pembayaran</span>
               </label>
               <input
                 type="date"
                 value={tglBayar}
                 onChange={(e) => setTglBayar(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                className="input"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label className="label">
                 Nomor Referensi / Nama File Bukti {metode === 'Transfer' ? '(Wajib)' : '(Opsional)'}
               </label>
               <input
@@ -234,20 +252,20 @@ export default function PembayaranPage() {
                 value={buktiBayar}
                 onChange={(e) => setBuktiBayar(e.target.value)}
                 placeholder="Contoh: bukti_trf_k05_des2026.jpg"
-                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg"
+                className="input"
                 required={metode === 'Transfer'}
               />
             </div>
           </div>
 
-          <div className="pt-2 flex items-center justify-between gap-3 border-t border-slate-200">
-            <span className="text-[11px] text-slate-500">
-              Langkah 5 — Periksa kembali nominal, tanggal, dan bukti sebelum menyimpan.
+          <div className="pt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-blush-100">
+            <span className="text-[13px] text-ink-secondary flex items-center gap-2">
+              <span className="w-5 h-5 rounded-full bg-blush-600 text-white text-[11px] font-bold inline-flex items-center justify-center shrink-0">
+                5
+              </span>
+              <span>Langkah 5 — Periksa kembali nominal, tanggal, dan bukti sebelum menyimpan.</span>
             </span>
-            <button
-              type="submit"
-              className="px-5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shrink-0"
-            >
+            <button type="submit" className="btn-primary shrink-0 px-6">
               Simpan Pembayaran
             </button>
           </div>
@@ -255,36 +273,92 @@ export default function PembayaranPage() {
       </div>
 
       {/* Riwayat Pembayaran Terbaru */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-4 py-3 border-b border-slate-200 bg-slate-50">
-          <h3 className="text-xs font-bold text-slate-700 uppercase">Riwayat Pembayaran Tercatat</h3>
+      <div className="card overflow-hidden">
+        <div className="card-header">
+          <h3 className="text-xs font-bold text-ink-secondary uppercase tracking-wider">
+            Riwayat Pembayaran Tercatat
+          </h3>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-200 text-slate-500">
-              <tr>
-                <th className="py-2.5 px-4">Tanggal</th>
-                <th className="py-2.5 px-4">No. Tagihan</th>
-                <th className="py-2.5 px-4">Penyewa (Kamar)</th>
-                <th className="py-2.5 px-4">Metode</th>
-                <th className="py-2.5 px-4">Jumlah</th>
-                <th className="py-2.5 px-4">Bukti</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {pembayaranList.map((p) => (
-                <tr key={p.id_pembayaran}>
-                  <td className="py-2.5 px-4 text-slate-600">{formatDateId(p.tgl_bayar)}</td>
-                  <td className="py-2.5 px-4 font-mono text-slate-800">{p.no_tagihan}</td>
-                  <td className="py-2.5 px-4 font-medium text-slate-900">{p.nama_penyewa} ({p.no_kamar})</td>
-                  <td className="py-2.5 px-4">{p.metode}</td>
-                  <td className="py-2.5 px-4 font-semibold text-emerald-700">{formatRupiah(p.jumlah_bayar)}</td>
-                  <td className="py-2.5 px-4 text-slate-500">{p.bukti_bayar || '-'}</td>
-                </tr>
+        {pembayaranList.length === 0 ? (
+          <EmptyState
+            icon={<CreditCard className="w-6 h-6" />}
+            message="Belum ada pembayaran tercatat."
+          />
+        ) : (
+          <>
+            {/* Mobile Stacked Cards */}
+            <div className="mobile-card-list">
+              {pembayaranList.map((p, idx) => (
+                <div
+                  key={p.id_pembayaran}
+                  className="mobile-card-item animate-fade-up"
+                  style={{ animationDelay: `${Math.min(idx * 30, 240)}ms` }}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="text-base font-extrabold text-ink-primary">
+                        {p.nama_penyewa} <span className="text-blush-600">({p.no_kamar})</span>
+                      </p>
+                      <p className="font-mono text-xs text-ink-secondary">{p.no_tagihan}</p>
+                    </div>
+                    <p className="text-base font-extrabold text-mint-text nominal whitespace-nowrap">
+                      {formatRupiah(p.jumlah_bayar)}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-secondary">
+                    <span>{formatDateId(p.tgl_bayar)}</span>
+                    <span className="badge-rose">{p.metode}</span>
+                  </div>
+                  <p className="text-xs text-ink-muted">
+                    Bukti: <span className="text-ink-primary">{p.bukti_bayar || '-'}</span>
+                  </p>
+                </div>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block table-wrap">
+              <table className="table-base">
+                <thead className="table-head">
+                  <tr>
+                    <th className="table-th">Tanggal</th>
+                    <th className="table-th">No. Tagihan</th>
+                    <th className="table-th">Penyewa (Kamar)</th>
+                    <th className="table-th">Metode</th>
+                    <th className="table-th">Jumlah</th>
+                    <th className="table-th">Bukti</th>
+                  </tr>
+                </thead>
+                <tbody className="table-tbody">
+                  {pembayaranList.map((p, idx) => (
+                    <tr
+                      key={p.id_pembayaran}
+                      className="table-row animate-fade-up"
+                      style={{ animationDelay: `${Math.min(idx * 25, 220)}ms` }}
+                    >
+                      <td className="table-td text-ink-secondary whitespace-nowrap">
+                        {formatDateId(p.tgl_bayar)}
+                      </td>
+                      <td className="table-td font-mono text-[13px] text-ink-primary whitespace-nowrap">
+                        {p.no_tagihan}
+                      </td>
+                      <td className="table-td font-semibold text-ink-primary">
+                        {p.nama_penyewa} ({p.no_kamar})
+                      </td>
+                      <td className="table-td">
+                        <span className="badge-rose">{p.metode}</span>
+                      </td>
+                      <td className="table-td text-mint-text nominal whitespace-nowrap">
+                        {formatRupiah(p.jumlah_bayar)}
+                      </td>
+                      <td className="table-td text-ink-secondary">{p.bukti_bayar || '-'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
       </div>
     </AppShell>
   );
