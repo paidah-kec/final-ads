@@ -20,7 +20,12 @@ export function decodeSession(token: string | undefined): SessionUser | null {
   const parts = token.split('.');
   if (parts.length !== 2) return null;
   const [data, sig] = parts;
-  if (sign(data) !== sig) return null;
+  const expectedSig = sign(data);
+  const sigBuf = Buffer.from(sig, 'utf-8');
+  const expectedBuf = Buffer.from(expectedSig, 'utf-8');
+  if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+    return null;
+  }
   try {
     return JSON.parse(Buffer.from(data, 'base64url').toString('utf-8')) as SessionUser;
   } catch {
@@ -43,6 +48,16 @@ export async function requireRole(allowed: Peran[]): Promise<SessionUser> {
     throw new Error('FORBIDDEN');
   }
   return user;
+}
+
+export function getSessionCookieOptions(maxAge = 60 * 60 * 24 * 7) {
+  return {
+    httpOnly: true,
+    sameSite: 'lax' as const,
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge,
+  };
 }
 
 export const SESSION_COOKIE_NAME = COOKIE_NAME;

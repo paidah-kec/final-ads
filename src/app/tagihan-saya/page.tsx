@@ -5,6 +5,7 @@ import AppShell from '@/components/AppShell';
 import { formatDateId, formatRupiah } from '@/lib/format';
 import { Receipt, CheckCircle2 } from 'lucide-react';
 import EmptyState from '@/components/EmptyState';
+import AlertBanner from '@/components/AlertBanner';
 
 interface MyTagihan {
   id_tagihan: number;
@@ -28,13 +29,21 @@ interface MyPembayaran {
 export default function TagihanSayaPage() {
   const [tagihan, setTagihan] = useState<MyTagihan[]>([]);
   const [pembayaran, setPembayaran] = useState<MyPembayaran[]>([]);
+  const [err, setErr] = useState('');
 
   useEffect(() => {
-    fetch('/api/pembayaran')
-      .then((res) => res.json())
-      .then((json) => {
-        setTagihan(json.tagihan || []);
-        setPembayaran(json.pembayaran || []);
+    fetch('/api/pembayaran', { cache: 'no-store' })
+      .then(async (res) => {
+        const json = await res.json().catch(() => null);
+        if (!res.ok) {
+          setErr(json?.error || `Gagal memuat tagihan Anda (HTTP ${res.status}).`);
+          return;
+        }
+        setTagihan(json?.tagihan || []);
+        setPembayaran(json?.pembayaran || []);
+      })
+      .catch(() => {
+        setErr('Gagal terhubung ke server saat memuat tagihan Anda.');
       });
   }, []);
 
@@ -49,6 +58,7 @@ export default function TagihanSayaPage() {
       title="Tagihan dan Riwayat Pembayaran"
       subtitle="Menampilkan tagihan dan riwayat pembayaran milik akun Anda sendiri (KNF-02)"
     >
+      {err && <AlertBanner type="error">{err}</AlertBanner>}
       <div className="space-y-6">
         <section>
           <h2 className="text-[15px] font-bold text-ink-primary mb-3.5 flex items-center gap-2.5">

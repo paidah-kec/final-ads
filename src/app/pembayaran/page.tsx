@@ -42,11 +42,17 @@ export default function PembayaranPage() {
   const [err, setErr] = useState('');
 
   const load = async () => {
-    const res = await fetch('/api/pembayaran');
-    if (res.ok) {
-      const json = await res.json();
-      setTagihanList(json.tagihan);
-      setPembayaranList(json.pembayaran);
+    try {
+      const res = await fetch('/api/pembayaran', { cache: 'no-store' });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        setErr(json?.error || `Gagal memuat data pembayaran (HTTP ${res.status}).`);
+        return;
+      }
+      setTagihanList(json?.tagihan || []);
+      setPembayaranList(json?.pembayaran || []);
+    } catch {
+      setErr('Gagal terhubung ke server saat memuat data pembayaran.');
     }
   };
 
@@ -63,33 +69,38 @@ export default function PembayaranPage() {
     setWarn('');
     setErr('');
 
-    const res = await fetch('/api/pembayaran', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        id_tagihan: idTagihan,
-        tgl_bayar: tglBayar,
-        jumlah_bayar: Number(jumlahBayar),
-        metode,
-        bukti_bayar: buktiBayar,
-      }),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-      setErr(json.error || 'Gagal mencatat pembayaran.');
-      return;
-    }
+    try {
+      const res = await fetch('/api/pembayaran', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        body: JSON.stringify({
+          id_tagihan: idTagihan,
+          tgl_bayar: tglBayar,
+          jumlah_bayar: Number(jumlahBayar),
+          metode,
+          bukti_bayar: buktiBayar,
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        setErr(json?.error || `Gagal mencatat pembayaran (HTTP ${res.status}).`);
+        return;
+      }
 
-    if (json.isLunas) {
-      setMsg(`Pembayaran penuh untuk tagihan ${selectedTagihan?.no_tagihan} berhasil disimpan. Status tagihan diperbarui menjadi Lunas.`);
-    } else {
-      setWarn(`Pembayaran (${formatRupiah(Number(jumlahBayar))}) kurang dari nominal tagihan (${formatRupiah(selectedTagihan?.nominal || 0)}). Status tagihan belum berubah menjadi Lunas.`);
-    }
+      if (json.isLunas) {
+        setMsg(`Pembayaran penuh untuk tagihan ${selectedTagihan?.no_tagihan} berhasil disimpan. Status tagihan diperbarui menjadi Lunas.`);
+      } else {
+        setWarn(`Pembayaran (${formatRupiah(Number(jumlahBayar))}) kurang dari nominal tagihan (${formatRupiah(selectedTagihan?.nominal || 0)}). Status tagihan belum berubah menjadi Lunas.`);
+      }
 
-    setIdTagihan('');
-    setJumlahBayar('');
-    setBuktiBayar('');
-    load();
+      setIdTagihan('');
+      setJumlahBayar('');
+      setBuktiBayar('');
+      await load();
+    } catch {
+      setErr('Terjadi kesalahan koneksi saat menyimpan pembayaran.');
+    }
   };
 
   return (

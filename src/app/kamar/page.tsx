@@ -24,11 +24,17 @@ export default function KamarPage() {
   const [err, setErr] = useState('');
 
   const load = async () => {
-    const res = await fetch('/api/kamar');
-    if (res.ok) {
-      const json = await res.json();
-      setKamarList(json.kamar);
-      setTarifList(json.tarif);
+    try {
+      const res = await fetch('/api/kamar', { cache: 'no-store' });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        setErr(json?.error || `Gagal memuat data kamar (HTTP ${res.status}).`);
+        return;
+      }
+      setKamarList(json?.kamar || []);
+      setTarifList(json?.tarif || []);
+    } catch {
+      setErr('Gagal terhubung ke server saat memuat data kamar.');
     }
   };
 
@@ -65,19 +71,24 @@ export default function KamarPage() {
       ? { id_kamar: editing.id_kamar, no_kamar: noKamar, ukuran, fasilitas, status_kamar: statusKamar }
       : { no_kamar: noKamar, ukuran, fasilitas, status_kamar: statusKamar };
 
-    const res = await fetch('/api/kamar', {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-      setErr(json.error || 'Gagal menyimpan data kamar.');
-      return;
+    try {
+      const res = await fetch('/api/kamar', {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        setErr(json?.error || `Gagal menyimpan data kamar (HTTP ${res.status}).`);
+        return;
+      }
+      setMsg(editing ? 'Data kamar berhasil diperbarui.' : 'Kamar baru berhasil ditambahkan.');
+      setShowForm(false);
+      await load();
+    } catch {
+      setErr('Terjadi kesalahan koneksi saat menyimpan data kamar.');
     }
-    setMsg(editing ? 'Data kamar berhasil diperbarui.' : 'Kamar baru berhasil ditambahkan.');
-    setShowForm(false);
-    load();
   };
 
   const filtered = kamarList.filter((k) => {

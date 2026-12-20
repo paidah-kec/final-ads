@@ -1,19 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { readDb, writeDb, nextId } from '@/lib/db';
+import { getAdminDb } from '@/lib/firebaseAdmin';
+import { COLLECTIONS, getCollectionDocs, prepareNextId } from '@/lib/db';
 import { requireRole } from '@/lib/auth';
+import { HttpError, handleApiError } from '@/lib/apiError';
+import type { Kamar, Tarif } from '@/lib/types';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
     await requireRole(['Pemilik', 'Pengelola']);
-    const db = readDb();
-    return NextResponse.json({
-      kamar: db.kamar,
-      tarif: db.tarif,
-    });
+    const [kamar, tarif] = await Promise.all([
+      getCollectionDocs<Kamar>(COLLECTIONS.kamar, 'id_kamar'),
+      getCollectionDocs<Tarif>(COLLECTIONS.tarif, 'id_tarif'),
+    ]);
+
+    return NextResponse.json({ kamar, tarif });
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : '';
-    if (msg === 'UNAUTHORIZED') return NextResponse.json({ error: 'Silakan login terlebih dahulu.' }, { status: 401 });
-    return NextResponse.json({ error: 'Akses ditolak.' }, { status: 403 });
+    return handleApiError(e, 'Gagal memuat data kamar.');
   }
 }
 
@@ -24,29 +28,46 @@ export async function POST(req: NextRequest) {
     const { no_kamar, ukuran, fasilitas, status_kamar } = body;
 
     if (!no_kamar || !ukuran || !fasilitas) {
-      return NextResponse.json({ error: 'Nomor kamar, ukuran, dan fasilitas wajib diisi.' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Nomor kamar, ukuran, dan fasilitas wajib diisi.' },
+        { status: 400 }
+      );
     }
 
-    const db = readDb();
-    if (db.kamar.some((k) => k.no_kamar.toLowerCase() === String(no_kamar).trim().toLowerCase())) {
-      return NextResponse.json({ error: 'Nomor kamar sudah terdaftar.' }, { status: 400 });
-    }
+    const noKamarTrimmed = String(no_kamar).trim();
+    const db = getAdminDb();
 
-    const newKamar = {
-      id_kamar: nextId(db.kamar, 'id_kamar'),
-      no_kamar: String(no_kamar).trim(),
-      ukuran: String(ukuran).trim(),
-      fasilitas: String(fasilitas).trim(),
-      status_kamar: status_kamar === 'Terisi' ? ('Terisi' as const) : ('Kosong' as const),
-    };
+    const newKamar = await db.runTransaction(async (tx) => {
+      const allKamarRef = db.collection(COLLECTIONS.kamar);
+      const [allKamarSnap, idAlloc] = await Promise.all([
+        tx.get(allKamarRef),
+        prepareNextId(tx, COLLECTIONS.kamar, 'id_kamar'),
+      ]);
 
-    db.kamar.push(newKamar);
-    writeDb(db);
+      const duplicate = allKamarSnap.docs.some(
+        (doc) =>
+          String(doc.data()?.no_kamar || '').toLowerCase() === noKamarTrimmed.toLowerCase()
+      );
+      if (duplicate) {
+        throw new HttpError(400, 'Nomor kamar sudah terdaftar.');
+      }
+
+      const kamar: Kamar = {
+        id_kamar: idAlloc.next,
+        no_kamar: noKamarTrimmed,
+        ukuran: String(ukuran).trim(),
+        fasilitas: String(fasilitas).trim(),
+        status_kamar: status_kamar === 'Terisi' ? 'Terisi' : 'Kosong',
+      };
+
+      tx.set(db.collection(COLLECTIONS.kamar).doc(String(kamar.id_kamar)), kamar);
+      idAlloc.commit();
+      return kamar;
+    });
+
     return NextResponse.json({ kamar: newKamar }, { status: 201 });
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : '';
-    if (msg === 'UNAUTHORIZED') return NextResponse.json({ error: 'Silakan login terlebih dahulu.' }, { status: 401 });
-    return NextResponse.json({ error: 'Gagal menambah kamar.' }, { status: 500 });
+    return handleApiError(e, 'Gagal menambah kamar.');
   }
 }
 
@@ -55,25 +76,48 @@ export async function PUT(req: NextRequest) {
     await requireRole(['Pengelola', 'Pemilik']);
     const body = await req.json();
     const { id_kamar, no_kamar, ukuran, fasilitas, status_kamar } = body;
+    const idKamarNum = Number(id_kamar);
 
-    const db = readDb();
-    const kamar = db.kamar.find((k) => k.id_kamar === Number(id_kamar));
-    if (!kamar) {
-      return NextResponse.json({ error: 'Kamar tidak ditemukan.' }, { status: 404 });
+    if (!Number.isInteger(idKamarNum) || idKamarNum < 1) {
+      return NextResponse.json({ error: 'ID kamar tidak valid.' }, { status: 400 });
     }
 
-    if (no_kamar) kamar.no_kamar = String(no_kamar).trim();
-    if (ukuran) kamar.ukuran = String(ukuran).trim();
-    if (fasilitas) kamar.fasilitas = String(fasilitas).trim();
-    if (status_kamar === 'Kosong' || status_kamar === 'Terisi') {
-      kamar.status_kamar = status_kamar;
-    }
+    const db = getAdminDb();
+    const updated = await db.runTransaction(async (tx) => {
+      const ref = db.collection(COLLECTIONS.kamar).doc(String(idKamarNum));
+      const allKamarSnap = await tx.get(db.collection(COLLECTIONS.kamar));
+      const currentDoc = allKamarSnap.docs.find((doc) => doc.id === String(idKamarNum));
+      if (!currentDoc) {
+        throw new HttpError(404, 'Kamar tidak ditemukan.');
+      }
 
-    writeDb(db);
-    return NextResponse.json({ kamar });
+      const current = currentDoc.data() as Kamar;
+      const patch: Partial<Kamar> = {};
+
+      if (no_kamar) {
+        const nextNo = String(no_kamar).trim();
+        const duplicate = allKamarSnap.docs.some(
+          (doc) =>
+            doc.id !== String(idKamarNum) &&
+            String(doc.data()?.no_kamar || '').toLowerCase() === nextNo.toLowerCase()
+        );
+        if (duplicate) {
+          throw new HttpError(400, 'Nomor kamar sudah terdaftar.');
+        }
+        patch.no_kamar = nextNo;
+      }
+      if (ukuran) patch.ukuran = String(ukuran).trim();
+      if (fasilitas) patch.fasilitas = String(fasilitas).trim();
+      if (status_kamar === 'Kosong' || status_kamar === 'Terisi') {
+        patch.status_kamar = status_kamar;
+      }
+
+      tx.update(ref, patch);
+      return { ...current, ...patch };
+    });
+
+    return NextResponse.json({ kamar: updated });
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : '';
-    if (msg === 'UNAUTHORIZED') return NextResponse.json({ error: 'Silakan login terlebih dahulu.' }, { status: 401 });
-    return NextResponse.json({ error: 'Gagal memperbarui kamar.' }, { status: 500 });
+    return handleApiError(e, 'Gagal memperbarui kamar.');
   }
 }

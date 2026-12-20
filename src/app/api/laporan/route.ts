@@ -1,6 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { readDb } from '@/lib/db';
+import { COLLECTIONS, getCollectionDocs } from '@/lib/db';
 import { requireRole } from '@/lib/auth';
+import { handleApiError } from '@/lib/apiError';
+import type {
+  Kamar,
+  Pembayaran,
+  Penyewa,
+  Sewa,
+  Tagihan,
+  Tarif,
+} from '@/lib/types';
+
+export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   try {
@@ -10,16 +21,30 @@ export async function GET(req: NextRequest) {
     const tahun = searchParams.get('tahun') || String(new Date().getFullYear());
     const prefix = `${tahun}-${bulan.padStart(2, '0')}`;
 
-    const db = readDb();
+    const [pembayaranList, tagihanList, sewaList, penyewaList, kamarList, tarifList] =
+      await Promise.all([
+        getCollectionDocs<Pembayaran>(COLLECTIONS.pembayaran, 'id_pembayaran'),
+        getCollectionDocs<Tagihan>(COLLECTIONS.tagihan, 'id_tagihan'),
+        getCollectionDocs<Sewa>(COLLECTIONS.penyewaan, 'id_sewa'),
+        getCollectionDocs<Penyewa>(COLLECTIONS.penyewa, 'id_penyewa'),
+        getCollectionDocs<Kamar>(COLLECTIONS.kamar, 'id_kamar'),
+        getCollectionDocs<Tarif>(COLLECTIONS.tarif, 'id_tarif'),
+      ]);
 
-    const pendapatanList = db.pembayaran
+    const tagihanMap = new Map(tagihanList.map((t) => [t.id_tagihan, t]));
+    const sewaMap = new Map(sewaList.map((s) => [s.id_sewa, s]));
+    const penyewaMap = new Map(penyewaList.map((py) => [py.id_penyewa, py]));
+    const kamarMap = new Map(kamarList.map((k) => [k.id_kamar, k]));
+    const tarifMap = new Map(tarifList.map((tr) => [tr.id_tarif, tr]));
+
+    const pendapatanList = pembayaranList
       .filter((p) => p.tgl_bayar.startsWith(prefix))
       .map((p) => {
-        const tagihan = db.tagihan.find((t) => t.id_tagihan === p.id_tagihan);
-        const sewa = tagihan ? db.sewa.find((s) => s.id_sewa === tagihan.id_sewa) : undefined;
-        const penyewa = sewa ? db.penyewa.find((py) => py.id_penyewa === sewa.id_penyewa) : undefined;
-        const kamar = sewa ? db.kamar.find((k) => k.id_kamar === sewa.id_kamar) : undefined;
-        const tarif = sewa ? db.tarif.find((tr) => tr.id_tarif === sewa.id_tarif) : undefined;
+        const tagihan = tagihanMap.get(p.id_tagihan);
+        const sewa = tagihan ? sewaMap.get(tagihan.id_sewa) : undefined;
+        const penyewa = sewa ? penyewaMap.get(sewa.id_penyewa) : undefined;
+        const kamar = sewa ? kamarMap.get(sewa.id_kamar) : undefined;
+        const tarif = sewa ? tarifMap.get(sewa.id_tarif) : undefined;
 
         return {
           ...p,
@@ -31,12 +56,12 @@ export async function GET(req: NextRequest) {
 
     const totalPendapatan = pendapatanList.reduce((acc, p) => acc + p.jumlah_bayar, 0);
 
-    const daftarTunggakan = db.tagihan
+    const daftarTunggakan = tagihanList
       .filter((t) => t.status_tagihan !== 'Lunas')
       .map((t) => {
-        const sewa = db.sewa.find((s) => s.id_sewa === t.id_sewa);
-        const penyewa = sewa ? db.penyewa.find((py) => py.id_penyewa === sewa.id_penyewa) : undefined;
-        const kamar = sewa ? db.kamar.find((k) => k.id_kamar === sewa.id_kamar) : undefined;
+        const sewa = sewaMap.get(t.id_sewa);
+        const penyewa = sewa ? penyewaMap.get(sewa.id_penyewa) : undefined;
+        const kamar = sewa ? kamarMap.get(sewa.id_kamar) : undefined;
         return {
           ...t,
           nama_penyewa: penyewa?.nama || '-',
@@ -57,9 +82,8 @@ export async function GET(req: NextRequest) {
       daftarTunggakan,
     });
   } catch (e: unknown) {
-    const msg = e instanceof Error ? e.message : '';
-    if (msg === 'UNAUTHORIZED') return NextResponse.json({ error: 'Silakan login terlebih dahulu.' }, { status: 401 });
-    if (msg === 'FORBIDDEN') return NextResponse.json({ error: 'Halaman laporan hanya dapat diakses oleh Pemilik.' }, { status: 403 });
-    return NextResponse.json({ error: 'Gagal memuat laporan.' }, { status: 500 });
+    return handleApiError(e, 'Gagal memuat laporan.', {
+      forbiddenMessage: 'Halaman laporan hanya dapat diakses oleh Pemilik.',
+    });
   }
 }

@@ -55,14 +55,20 @@ export default function PenyewaanPage() {
   const [err, setErr] = useState('');
 
   const load = async () => {
-    const res = await fetch('/api/sewa');
-    if (res.ok) {
-      const json = await res.json();
-      setSewaList(json.sewa);
-      setKamarKosong(json.kamarKosong);
-      setPenyewaList(json.penyewa);
-      setTarifList(json.tarif);
-      if (json.tarif.length > 0 && !idTarif) setIdTarif(String(json.tarif[0].id_tarif));
+    try {
+      const res = await fetch('/api/sewa', { cache: 'no-store' });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        setErr(json?.error || `Gagal memuat data penyewaan (HTTP ${res.status}).`);
+        return;
+      }
+      setSewaList(json?.sewa || []);
+      setKamarKosong(json?.kamarKosong || []);
+      setPenyewaList(json?.penyewa || []);
+      setTarifList(json?.tarif || []);
+      if (json?.tarif?.length > 0 && !idTarif) setIdTarif(String(json.tarif[0].id_tarif));
+    } catch {
+      setErr('Gagal terhubung ke server saat memuat data penyewaan.');
     }
   };
 
@@ -74,22 +80,27 @@ export default function PenyewaanPage() {
     e.preventDefault();
     setMsg('');
     setErr('');
-    const res = await fetch('/api/sewa', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'catat_sewa',
-        id_penyewa: idPenyewa,
-        id_kamar: idKamar,
-        id_tarif: idTarif,
-        tgl_mulai: tglMulai,
-      }),
-    });
-    const json = await res.json();
-    if (!res.ok) return setErr(json.error);
-    setMsg(`Sewa berhasil dicatat dan tagihan ${json.tagihan.no_tagihan} otomatis diterbitkan.`);
-    setMode('none');
-    load();
+    try {
+      const res = await fetch('/api/sewa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        body: JSON.stringify({
+          action: 'catat_sewa',
+          id_penyewa: idPenyewa,
+          id_kamar: idKamar,
+          id_tarif: idTarif,
+          tgl_mulai: tglMulai,
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) return setErr(json?.error || `Gagal mencatat sewa (HTTP ${res.status}).`);
+      setMsg(`Sewa berhasil dicatat dan tagihan ${json.tagihan.no_tagihan} otomatis diterbitkan.`);
+      setMode('none');
+      await load();
+    } catch {
+      setErr('Terjadi kesalahan koneksi saat mencatat sewa.');
+    }
   };
 
   const handlePindahKamar = async (e: React.FormEvent) => {
@@ -97,21 +108,26 @@ export default function PenyewaanPage() {
     if (!selectedSewa) return;
     setMsg('');
     setErr('');
-    const res = await fetch('/api/sewa', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'pindah_kamar',
-        id_sewa: selectedSewa.id_sewa,
-        id_kamar_tujuan: idKamarTujuan,
-        tgl_pindah: tglPindah,
-      }),
-    });
-    const json = await res.json();
-    if (!res.ok) return setErr(json.error);
-    setMsg(`Perpindahan kamar untuk ${selectedSewa.nama_penyewa} berhasil dicatat tanpa tagihan baru.`);
-    setMode('none');
-    load();
+    try {
+      const res = await fetch('/api/sewa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        body: JSON.stringify({
+          action: 'pindah_kamar',
+          id_sewa: selectedSewa.id_sewa,
+          id_kamar_tujuan: idKamarTujuan,
+          tgl_pindah: tglPindah,
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) return setErr(json?.error || `Gagal memindahkan kamar (HTTP ${res.status}).`);
+      setMsg(`Perpindahan kamar untuk ${selectedSewa.nama_penyewa} berhasil dicatat tanpa tagihan baru.`);
+      setMode('none');
+      await load();
+    } catch {
+      setErr('Terjadi kesalahan koneksi saat memindahkan kamar.');
+    }
   };
 
   const handleAkhiriSewa = async (e: React.FormEvent) => {
@@ -119,22 +135,27 @@ export default function PenyewaanPage() {
     if (!selectedSewa) return;
     setMsg('');
     setErr('');
-    const res = await fetch('/api/sewa', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'akhiri_sewa',
-        id_sewa: selectedSewa.id_sewa,
-        tgl_keluar: tglKeluar,
-        keputusan_sisa_sewa: keputusan,
-        catatan_keputusan: catatan,
-      }),
-    });
-    const json = await res.json();
-    if (!res.ok) return setErr(json.error);
-    setMsg(`Sewa ${selectedSewa.nama_penyewa} telah diakhiri (sisa ${json.sisaHari} hari). Kamar kembali berstatus Kosong.`);
-    setMode('none');
-    load();
+    try {
+      const res = await fetch('/api/sewa', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        body: JSON.stringify({
+          action: 'akhiri_sewa',
+          id_sewa: selectedSewa.id_sewa,
+          tgl_keluar: tglKeluar,
+          keputusan_sisa_sewa: keputusan,
+          catatan_keputusan: catatan,
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) return setErr(json?.error || `Gagal mengakhiri sewa (HTTP ${res.status}).`);
+      setMsg(`Sewa ${selectedSewa.nama_penyewa} telah diakhiri (sisa ${json.sisaHari} hari). Kamar kembali berstatus Kosong.`);
+      setMode('none');
+      await load();
+    } catch {
+      setErr('Terjadi kesalahan koneksi saat mengakhiri sewa.');
+    }
   };
 
   const filtered = sewaList.filter(

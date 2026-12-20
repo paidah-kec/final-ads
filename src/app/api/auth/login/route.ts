@@ -1,7 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
-import { readDb } from '@/lib/db';
-import { encodeSession, SESSION_COOKIE_NAME } from '@/lib/auth';
+import { COLLECTIONS, getCollectionDocs } from '@/lib/db';
+import {
+  encodeSession,
+  getSessionCookieOptions,
+  SESSION_COOKIE_NAME,
+} from '@/lib/auth';
+import { handleApiError } from '@/lib/apiError';
+import type { Pengguna, Penyewa } from '@/lib/types';
+
+export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
   try {
@@ -13,14 +21,20 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const db = readDb();
-    const user = db.pengguna.find(
-      (u) => u.username.toLowerCase() === String(username).trim().toLowerCase()
-    );
+    const normalizedUsername = String(username).trim().toLowerCase();
+    const [users, penyewaList] = await Promise.all([
+      getCollectionDocs<Pengguna>(COLLECTIONS.users, 'id_pengguna'),
+      getCollectionDocs<Penyewa>(COLLECTIONS.penyewa, 'id_penyewa'),
+    ]);
+
+    const user = users.find((u) => u.username.toLowerCase() === normalizedUsername);
 
     if (!user || !user.aktif) {
       return NextResponse.json(
-        { error: 'Username atau kata sandi tidak sesuai. Periksa kembali kredensial Anda dan coba lagi.' },
+        {
+          error:
+            'Username atau kata sandi tidak sesuai. Periksa kembali kredensial Anda dan coba lagi.',
+        },
         { status: 401 }
       );
     }
@@ -28,12 +42,15 @@ export async function POST(req: NextRequest) {
     const valid = bcrypt.compareSync(String(kataSandi), user.kata_sandi_hash);
     if (!valid) {
       return NextResponse.json(
-        { error: 'Username atau kata sandi tidak sesuai. Periksa kembali kredensial Anda dan coba lagi.' },
+        {
+          error:
+            'Username atau kata sandi tidak sesuai. Periksa kembali kredensial Anda dan coba lagi.',
+        },
         { status: 401 }
       );
     }
 
-    const penyewa = db.penyewa.find((p) => p.id_pengguna === user.id_pengguna);
+    const penyewa = penyewaList.find((p) => p.id_pengguna === user.id_pengguna);
     const sessionUser = {
       id_pengguna: user.id_pengguna,
       username: user.username,
@@ -44,14 +61,9 @@ export async function POST(req: NextRequest) {
 
     const token = encodeSession(sessionUser);
     const res = NextResponse.json({ user: sessionUser });
-    res.cookies.set(SESSION_COOKIE_NAME, token, {
-      httpOnly: true,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7,
-    });
+    res.cookies.set(SESSION_COOKIE_NAME, token, getSessionCookieOptions(60 * 60 * 24 * 7));
     return res;
-  } catch {
-    return NextResponse.json({ error: 'Terjadi kesalahan saat login.' }, { status: 500 });
+  } catch (e: unknown) {
+    return handleApiError(e, 'Terjadi kesalahan saat login.');
   }
 }

@@ -22,10 +22,16 @@ export default function PenyewaPage() {
   const [err, setErr] = useState('');
 
   const load = async () => {
-    const res = await fetch('/api/penyewa');
-    if (res.ok) {
-      const json = await res.json();
-      setList(json.penyewa);
+    try {
+      const res = await fetch('/api/penyewa', { cache: 'no-store' });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        setErr(json?.error || `Gagal memuat data penyewa (HTTP ${res.status}).`);
+        return;
+      }
+      setList(json?.penyewa || []);
+    } catch {
+      setErr('Gagal terhubung ke server saat memuat data penyewa.');
     }
   };
 
@@ -64,19 +70,24 @@ export default function PenyewaPage() {
       ? { id_penyewa: editing.id_penyewa, nama, no_hp: noHp, identitas, alamat_asal: alamatAsal, kontak_darurat: kontakDarurat }
       : { nama, no_hp: noHp, identitas, alamat_asal: alamatAsal, kontak_darurat: kontakDarurat };
 
-    const res = await fetch('/api/penyewa', {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    const json = await res.json();
-    if (!res.ok) {
-      setErr(json.error || 'Gagal menyimpan data penyewa.');
-      return;
+    try {
+      const res = await fetch('/api/penyewa', {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        setErr(json?.error || `Gagal menyimpan data penyewa (HTTP ${res.status}).`);
+        return;
+      }
+      setMsg(editing ? 'Data penyewa berhasil diperbarui.' : 'Penyewa baru berhasil ditambahkan.');
+      setShowForm(false);
+      await load();
+    } catch {
+      setErr('Terjadi kesalahan koneksi saat menyimpan data penyewa.');
     }
-    setMsg(editing ? 'Data penyewa berhasil diperbarui.' : 'Penyewa baru berhasil ditambahkan.');
-    setShowForm(false);
-    load();
   };
 
   const filtered = list.filter(
