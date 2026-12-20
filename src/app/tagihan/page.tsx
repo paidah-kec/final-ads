@@ -223,13 +223,13 @@ export default function TagihanPage() {
               <table className="table-base">
                 <thead className="table-head">
                   <tr>
-                    <th className="table-th">No. Tagihan</th>
-                    <th className="table-th">Nama Penyewa</th>
-                    <th className="table-th">Kamar</th>
-                    <th className="table-th">Nominal</th>
-                    <th className="table-th">Jatuh Tempo</th>
-                    <th className="table-th">Status</th>
-                    <th className="table-th text-right">Tindakan</th>
+                    <th className="table-th px-3">No. Tagihan</th>
+                    <th className="table-th px-3">Nama Penyewa</th>
+                    <th className="table-th px-3">Kamar</th>
+                    <th className="table-th px-3">Nominal</th>
+                    <th className="table-th px-3">Jatuh Tempo</th>
+                    <th className="table-th px-3">Status</th>
+                    <th className="table-th px-3 text-right">Tindakan</th>
                   </tr>
                 </thead>
                 <tbody className="table-tbody">
@@ -239,18 +239,18 @@ export default function TagihanPage() {
                       className="table-row animate-fade-up"
                       style={{ animationDelay: `${Math.min(idx * 25, 220)}ms` }}
                     >
-                      <td className="table-td font-mono text-[13px] font-semibold text-ink-primary whitespace-nowrap">
+                      <td className="table-td px-3 font-mono text-[13px] font-semibold text-ink-primary whitespace-nowrap">
                         {t.no_tagihan}
                       </td>
-                      <td className="table-td font-semibold text-ink-primary">{t.nama_penyewa}</td>
-                      <td className="table-td font-bold text-blush-600 whitespace-nowrap">{t.no_kamar}</td>
-                      <td className="table-td text-ink-primary nominal whitespace-nowrap">
+                      <td className="table-td px-3 font-semibold text-ink-primary">{t.nama_penyewa}</td>
+                      <td className="table-td px-3 font-bold text-blush-600 whitespace-nowrap">{t.no_kamar}</td>
+                      <td className="table-td px-3 text-ink-primary nominal whitespace-nowrap">
                         {formatRupiah(t.nominal)}
                       </td>
-                      <td className="table-td text-ink-secondary whitespace-nowrap">
+                      <td className="table-td px-3 text-ink-secondary whitespace-nowrap">
                         {formatDateId(t.tgl_jatuh_tempo)}
                       </td>
-                      <td className="table-td">
+                      <td className="table-td px-3">
                         <select
                           value={t.status_tagihan}
                           onChange={(e) => handleStatusChange(t.id_tagihan, e.target.value)}
@@ -262,10 +262,10 @@ export default function TagihanPage() {
                           <option value="Lunas">Lunas</option>
                         </select>
                       </td>
-                      <td className="table-td text-right whitespace-nowrap">
+                      <td className="table-td px-3 text-right whitespace-nowrap">
                         <button
                           onClick={() => setSelectedTeks(t.teks_pengingat)}
-                          className="btn-secondary btn-sm"
+                          className="btn-secondary btn-sm px-2.5 text-xs"
                         >
                           <MessageSquare className="w-3.5 h-3.5" />
                           <span>Siapkan Pengingat</span>

@@ -35,21 +35,21 @@ export default function StatCard({
 }) {
   return (
     <div
-      className="card card-hover p-5 flex items-center justify-between gap-4 animate-fade-up"
+      className="card card-hover p-5 flex items-center justify-between gap-3.5 animate-fade-up min-w-0"
       style={{ animationDelay: `${delayMs}ms` }}
     >
-      <div className="min-w-0">
-        <p className="text-xs font-semibold uppercase tracking-wide text-ink-secondary">
+      <div className="min-w-0 flex-1">
+        <p className="text-xs font-semibold uppercase tracking-wide text-ink-secondary break-words">
           {label}
         </p>
-        <p className={`text-2xl sm:text-3xl font-extrabold mt-1.5 leading-tight nominal ${TONE_VALUE[tone]}`}>
+        <p className={`text-2xl xl:text-3xl font-extrabold mt-1.5 leading-tight nominal break-words ${TONE_VALUE[tone]}`}>
           {value}
         </p>
         {subtitle && (
-          <p className="text-[13px] text-ink-muted mt-1">{subtitle}</p>
+          <p className="text-[13px] text-ink-muted mt-1 leading-snug break-words">{subtitle}</p>
         )}
       </div>
-      <div className={`${TONE_CHIP[tone]} w-12 h-12 sm:w-14 sm:h-14`}>{icon}</div>
+      <div className={`${TONE_CHIP[tone]} w-12 h-12 xl:w-14 xl:h-14 shrink-0`}>{icon}</div>
     </div>
   );
 }
