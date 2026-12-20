@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import AppShell from '@/components/AppShell';
 import { formatDateId, formatRupiah } from '@/lib/format';
 import { Receipt, CheckCircle2 } from 'lucide-react';
+import EmptyState from '@/components/EmptyState';
 
 interface MyTagihan {
   id_tagihan: number;
@@ -37,6 +38,12 @@ export default function TagihanSayaPage() {
       });
   }, []);
 
+  const badgeClass = (st: string) => {
+    if (st === 'Lunas') return 'badge-mint';
+    if (st === 'Menunggak') return 'badge-berry';
+    return 'badge-peach';
+  };
+
   return (
     <AppShell
       title="Tagihan dan Riwayat Pembayaran"
@@ -44,31 +51,42 @@ export default function TagihanSayaPage() {
     >
       <div className="space-y-6">
         <section>
-          <h2 className="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
-            <Receipt className="w-4 h-4" />
+          <h2 className="text-[15px] font-bold text-ink-primary mb-3.5 flex items-center gap-2.5">
+            <span className="icon-chip w-9 h-9 rounded-xl">
+              <Receipt className="w-4 h-4" />
+            </span>
             <span>Tagihan Anda</span>
           </h2>
           {tagihan.length === 0 ? (
-            <div className="bg-white border border-slate-200 rounded-xl p-5 text-xs text-slate-500">
-              Belum ada tagihan tercatat.
+            <div className="card">
+              <EmptyState
+                icon={<Receipt className="w-6 h-6" />}
+                message="Belum ada tagihan tercatat."
+              />
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {tagihan.map((t) => (
-                <div key={t.id_tagihan} className="bg-white border border-slate-200 rounded-xl p-5">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="font-mono text-xs font-bold text-slate-700">{t.no_tagihan}</span>
-                    <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
-                      t.status_tagihan === 'Lunas' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
-                    }`}>
+              {tagihan.map((t, idx) => (
+                <div
+                  key={t.id_tagihan}
+                  className="card card-hover p-5 sm:p-6 animate-fade-up"
+                  style={{ animationDelay: `${Math.min(idx * 50, 250)}ms` }}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span className="font-mono text-xs font-bold text-ink-secondary bg-blush-50 px-2.5 py-1 rounded-lg border border-blush-200/75">
+                      {t.no_tagihan}
+                    </span>
+                    <span className={badgeClass(t.status_tagihan)}>
                       Status: {t.status_tagihan}
                     </span>
                   </div>
-                  <p className="text-2xl font-bold text-slate-900">{formatRupiah(t.nominal)}</p>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Kamar {t.no_kamar} · Periode {t.periode} · Jatuh Tempo: {formatDateId(t.tgl_jatuh_tempo)}
+                  <p className="text-3xl font-extrabold text-ink-primary nominal">
+                    {formatRupiah(t.nominal)}
                   </p>
-                  <p className="text-[11px] text-slate-500 mt-2">
+                  <p className="text-[13px] font-medium text-ink-secondary mt-2">
+                    Kamar <span className="text-blush-600 font-bold">{t.no_kamar}</span> · Periode {t.periode} · Jatuh Tempo: {formatDateId(t.tgl_jatuh_tempo)}
+                  </p>
+                  <p className="text-xs text-ink-muted mt-3 pt-3 border-t border-blush-100 leading-relaxed">
                     Tanpa denda otomatis. Lakukan pembayaran Tunai atau Transfer dan konfirmasi ke Pengelola.
                   </p>
                 </div>
@@ -77,38 +95,86 @@ export default function TagihanSayaPage() {
           )}
         </section>
 
-        <section className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-            <h2 className="text-xs font-bold text-slate-700 uppercase flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+        <section className="card overflow-hidden">
+          <div className="card-header flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xs font-bold text-ink-secondary uppercase tracking-wider flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-mint-icon" />
               <span>Riwayat Pembayaran Pribadi</span>
             </h2>
-            <span className="text-[11px] text-slate-500">{pembayaran.length} transaksi tercatat</span>
+            <span className="badge-rose">{pembayaran.length} transaksi tercatat</span>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-200 text-slate-500">
-                <tr>
-                  <th className="py-2.5 px-4">Tanggal Bayar</th>
-                  <th className="py-2.5 px-4">No. Tagihan</th>
-                  <th className="py-2.5 px-4">Nominal</th>
-                  <th className="py-2.5 px-4">Metode</th>
-                  <th className="py-2.5 px-4">Bukti Pembayaran</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {pembayaran.map((p) => (
-                  <tr key={p.id_pembayaran}>
-                    <td className="py-2.5 px-4 text-slate-600">{formatDateId(p.tgl_bayar)}</td>
-                    <td className="py-2.5 px-4 font-mono text-slate-800">{p.no_tagihan}</td>
-                    <td className="py-2.5 px-4 font-semibold text-emerald-700">{formatRupiah(p.jumlah_bayar)}</td>
-                    <td className="py-2.5 px-4">{p.metode}</td>
-                    <td className="py-2.5 px-4 text-slate-500">{p.bukti_bayar || '-'}</td>
-                  </tr>
+
+          {pembayaran.length === 0 ? (
+            <EmptyState
+              icon={<CheckCircle2 className="w-6 h-6" />}
+              message="Belum ada riwayat pembayaran."
+            />
+          ) : (
+            <>
+              {/* Mobile Stacked Cards */}
+              <div className="mobile-card-list">
+                {pembayaran.map((p, idx) => (
+                  <div
+                    key={p.id_pembayaran}
+                    className="mobile-card-item animate-fade-up"
+                    style={{ animationDelay: `${Math.min(idx * 30, 240)}ms` }}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-mono text-xs font-bold text-ink-secondary">{p.no_tagihan}</p>
+                        <p className="text-[13px] text-ink-secondary mt-0.5">{formatDateId(p.tgl_bayar)}</p>
+                      </div>
+                      <p className="text-base font-extrabold text-mint-text nominal whitespace-nowrap">
+                        {formatRupiah(p.jumlah_bayar)}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-ink-muted">
+                      <span className="badge-rose">{p.metode}</span>
+                      <span>Bukti: <span className="text-ink-primary">{p.bukti_bayar || '-'}</span></span>
+                    </div>
+                  </div>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block table-wrap">
+                <table className="table-base">
+                  <thead className="table-head">
+                    <tr>
+                      <th className="table-th">Tanggal Bayar</th>
+                      <th className="table-th">No. Tagihan</th>
+                      <th className="table-th">Nominal</th>
+                      <th className="table-th">Metode</th>
+                      <th className="table-th">Bukti Pembayaran</th>
+                    </tr>
+                  </thead>
+                  <tbody className="table-tbody">
+                    {pembayaran.map((p, idx) => (
+                      <tr
+                        key={p.id_pembayaran}
+                        className="table-row animate-fade-up"
+                        style={{ animationDelay: `${Math.min(idx * 25, 220)}ms` }}
+                      >
+                        <td className="table-td text-ink-secondary whitespace-nowrap">
+                          {formatDateId(p.tgl_bayar)}
+                        </td>
+                        <td className="table-td font-mono text-[13px] text-ink-primary whitespace-nowrap">
+                          {p.no_tagihan}
+                        </td>
+                        <td className="table-td text-mint-text nominal whitespace-nowrap">
+                          {formatRupiah(p.jumlah_bayar)}
+                        </td>
+                        <td className="table-td">
+                          <span className="badge-rose">{p.metode}</span>
+                        </td>
+                        <td className="table-td text-ink-secondary">{p.bukti_bayar || '-'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </section>
       </div>
     </AppShell>

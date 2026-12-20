@@ -3,7 +3,9 @@
 import React, { useEffect, useState } from 'react';
 import AppShell from '@/components/AppShell';
 import { formatDateId, formatRupiah } from '@/lib/format';
-import { Copy, Check, Plus, MessageSquare, Save } from 'lucide-react';
+import { Copy, Check, Plus, MessageSquare, Save, Receipt, Clock } from 'lucide-react';
+import AlertBanner from '@/components/AlertBanner';
+import EmptyState from '@/components/EmptyState';
 
 interface TagihanView {
   id_tagihan: number;
@@ -106,10 +108,10 @@ export default function TagihanPage() {
   const filtered = list.filter((t) => filter === 'Semua' || t.status_tagihan === filter);
 
   const badgeClass = (st: string) => {
-    if (st === 'Lunas') return 'bg-emerald-50 text-emerald-700';
-    if (st === 'JatuhTempo') return 'bg-amber-50 text-amber-700';
-    if (st === 'Menunggak') return 'bg-red-50 text-red-700';
-    return 'bg-slate-100 text-slate-700';
+    if (st === 'Lunas') return 'bg-mint-bg text-mint-text border-mint-border';
+    if (st === 'JatuhTempo') return 'bg-peach-bg text-peach-text border-peach-border';
+    if (st === 'Menunggak') return 'bg-berry-bg text-berry-text border-berry-border';
+    return 'bg-plum-bg text-plum-text border-plum-border';
   };
 
   return (
@@ -117,18 +119,16 @@ export default function TagihanPage() {
       title="Pengelolaan Tagihan"
       subtitle="Terbitkan tagihan, pantau status, siapkan teks pengingat WhatsApp, dan atur batas hari menunggak"
     >
-      {msg && <div className="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">{msg}</div>}
-      {err && <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">{err}</div>}
+      {msg && <AlertBanner type="success">{msg}</AlertBanner>}
+      {err && <AlertBanner type="error">{err}</AlertBanner>}
 
-      <div className="bg-white border border-slate-200 rounded-xl p-4 mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1.5">
+      <div className="card p-4 sm:p-5 mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
           {(['Semua', 'Terbit', 'JatuhTempo', 'Lunas', 'Menunggak'] as const).map((st) => (
             <button
               key={st}
               onClick={() => setFilter(st)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
-                filter === st ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
+              className={filter === st ? 'filter-chip-active' : 'filter-chip-idle'}
             >
               {st === 'JatuhTempo' ? 'Jatuh Tempo' : st}
             </button>
@@ -136,18 +136,18 @@ export default function TagihanPage() {
         </div>
         <button
           onClick={() => setShowTerbit(!showTerbit)}
-          className="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-1.5"
+          className="btn-primary"
         >
-          <Plus className="w-3.5 h-3.5" />
+          <Plus className="w-4 h-4" />
           <span>Terbitkan Tagihan</span>
         </button>
       </div>
 
       {showTerbit && (
-        <form onSubmit={handleTerbitkan} className="bg-white border border-slate-200 rounded-xl p-5 mb-5 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+        <form onSubmit={handleTerbitkan} className="form-panel grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Pilih Sewa Aktif</label>
-            <select value={idSewa} onChange={(e) => setIdSewa(e.target.value)} className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" required>
+            <label className="label">Pilih Sewa Aktif</label>
+            <select value={idSewa} onChange={(e) => setIdSewa(e.target.value)} className="input" required>
               <option value="">-- Pilih Sewa --</option>
               {sewaAktif.map((s) => (
                 <option key={s.id_sewa} value={s.id_sewa}>{s.no_kamar} — {s.nama_penyewa} ({formatRupiah(s.nominal)})</option>
@@ -155,100 +155,174 @@ export default function TagihanPage() {
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Tanggal Jatuh Tempo</label>
-            <input type="date" value={tglJatuhTempo} onChange={(e) => setTglJatuhTempo(e.target.value)} className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg" required />
+            <label className="label">Tanggal Jatuh Tempo</label>
+            <input type="date" value={tglJatuhTempo} onChange={(e) => setTglJatuhTempo(e.target.value)} className="input" required />
           </div>
-          <div className="flex gap-2">
-            <button type="submit" className="px-4 py-2 text-xs font-semibold rounded-lg bg-emerald-700 text-white">Terbitkan</button>
-            <button type="button" onClick={() => setShowTerbit(false)} className="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-300">Batal</button>
+          <div className="flex flex-wrap gap-2">
+            <button type="submit" className="btn-mint">Terbitkan</button>
+            <button type="button" onClick={() => setShowTerbit(false)} className="btn-secondary">Batal</button>
           </div>
         </form>
       )}
 
       {/* Daftar Tagihan */}
-      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden mb-6">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500">
-              <tr>
-                <th className="py-3 px-4">No. Tagihan</th>
-                <th className="py-3 px-4">Nama Penyewa</th>
-                <th className="py-3 px-4">Kamar</th>
-                <th className="py-3 px-4">Nominal</th>
-                <th className="py-3 px-4">Jatuh Tempo</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Tindakan</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filtered.map((t) => (
-                <tr key={t.id_tagihan} className="hover:bg-slate-50">
-                  <td className="py-3 px-4 font-mono font-semibold text-slate-900">{t.no_tagihan}</td>
-                  <td className="py-3 px-4 text-slate-700">{t.nama_penyewa}</td>
-                  <td className="py-3 px-4 font-semibold text-slate-700">{t.no_kamar}</td>
-                  <td className="py-3 px-4 font-semibold text-slate-900">{formatRupiah(t.nominal)}</td>
-                  <td className="py-3 px-4 text-slate-600">{formatDateId(t.tgl_jatuh_tempo)}</td>
-                  <td className="py-3 px-4">
+      <div className="card overflow-hidden mb-6">
+        {filtered.length === 0 ? (
+          <EmptyState
+            icon={<Receipt className="w-6 h-6" />}
+            message="Tidak ada tagihan untuk filter status ini."
+          />
+        ) : (
+          <>
+            {/* Mobile Stacked Cards */}
+            <div className="mobile-card-list">
+              {filtered.map((t, idx) => (
+                <div
+                  key={t.id_tagihan}
+                  className="mobile-card-item animate-fade-up"
+                  style={{ animationDelay: `${Math.min(idx * 30, 240)}ms` }}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="font-mono text-xs font-bold text-ink-secondary">{t.no_tagihan}</p>
+                      <p className="text-base font-extrabold text-ink-primary">{t.nama_penyewa}</p>
+                      <p className="text-[13px] font-semibold text-blush-600">Kamar {t.no_kamar}</p>
+                    </div>
+                    <p className="text-base font-extrabold text-ink-primary nominal whitespace-nowrap">
+                      {formatRupiah(t.nominal)}
+                    </p>
+                  </div>
+                  <p className="text-[13px] text-ink-secondary">
+                    Jatuh Tempo: <span className="font-medium text-ink-primary">{formatDateId(t.tgl_jatuh_tempo)}</span>
+                  </p>
+                  <div className="flex flex-col sm:flex-row gap-2 pt-1">
                     <select
                       value={t.status_tagihan}
                       onChange={(e) => handleStatusChange(t.id_tagihan, e.target.value)}
-                      className={`px-2 py-1 rounded-md text-[11px] font-semibold border border-slate-200 ${badgeClass(t.status_tagihan)}`}
+                      className={`select-status w-full ${badgeClass(t.status_tagihan)}`}
                     >
                       <option value="Terbit">Terbit</option>
                       <option value="JatuhTempo">Jatuh Tempo</option>
                       <option value="Menunggak">Menunggak</option>
                       <option value="Lunas">Lunas</option>
                     </select>
-                  </td>
-                  <td className="py-3 px-4 text-right">
                     <button
                       onClick={() => setSelectedTeks(t.teks_pengingat)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-slate-700 font-medium"
+                      className="btn-secondary btn-sm w-full"
                     >
-                      <MessageSquare className="w-3 h-3" />
+                      <MessageSquare className="w-3.5 h-3.5" />
                       <span>Siapkan Pengingat</span>
                     </button>
-                  </td>
-                </tr>
+                  </div>
+                </div>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden md:block table-wrap">
+              <table className="table-base">
+                <thead className="table-head">
+                  <tr>
+                    <th className="table-th">No. Tagihan</th>
+                    <th className="table-th">Nama Penyewa</th>
+                    <th className="table-th">Kamar</th>
+                    <th className="table-th">Nominal</th>
+                    <th className="table-th">Jatuh Tempo</th>
+                    <th className="table-th">Status</th>
+                    <th className="table-th text-right">Tindakan</th>
+                  </tr>
+                </thead>
+                <tbody className="table-tbody">
+                  {filtered.map((t, idx) => (
+                    <tr
+                      key={t.id_tagihan}
+                      className="table-row animate-fade-up"
+                      style={{ animationDelay: `${Math.min(idx * 25, 220)}ms` }}
+                    >
+                      <td className="table-td font-mono text-[13px] font-semibold text-ink-primary whitespace-nowrap">
+                        {t.no_tagihan}
+                      </td>
+                      <td className="table-td font-semibold text-ink-primary">{t.nama_penyewa}</td>
+                      <td className="table-td font-bold text-blush-600 whitespace-nowrap">{t.no_kamar}</td>
+                      <td className="table-td text-ink-primary nominal whitespace-nowrap">
+                        {formatRupiah(t.nominal)}
+                      </td>
+                      <td className="table-td text-ink-secondary whitespace-nowrap">
+                        {formatDateId(t.tgl_jatuh_tempo)}
+                      </td>
+                      <td className="table-td">
+                        <select
+                          value={t.status_tagihan}
+                          onChange={(e) => handleStatusChange(t.id_tagihan, e.target.value)}
+                          className={`select-status ${badgeClass(t.status_tagihan)}`}
+                        >
+                          <option value="Terbit">Terbit</option>
+                          <option value="JatuhTempo">Jatuh Tempo</option>
+                          <option value="Menunggak">Menunggak</option>
+                          <option value="Lunas">Lunas</option>
+                        </select>
+                      </td>
+                      <td className="table-td text-right whitespace-nowrap">
+                        <button
+                          onClick={() => setSelectedTeks(t.teks_pengingat)}
+                          className="btn-secondary btn-sm"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" />
+                          <span>Siapkan Pengingat</span>
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
       </div>
 
       {/* Pengingat WhatsApp & Batas Hari Menunggak */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm font-bold text-slate-900">Kotak Teks Pengingat WhatsApp</h2>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Pengelola</span>
+        <div className="card card-hover p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div className="flex items-center gap-2.5">
+              <div className="icon-chip-mint w-9 h-9 rounded-xl">
+                <MessageSquare className="w-4 h-4" />
+              </div>
+              <h2 className="text-[15px] font-bold text-ink-primary">Kotak Teks Pengingat WhatsApp</h2>
+            </div>
+            <span className="badge-rose">Pengelola</span>
           </div>
           <textarea
             rows={4}
             value={selectedTeks}
             onChange={(e) => setSelectedTeks(e.target.value)}
-            className="w-full p-3 text-xs border border-slate-200 rounded-lg bg-slate-50 text-slate-800 mb-3"
+            className="input bg-blush-50/60 mb-4 leading-relaxed"
           />
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] text-slate-500">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <span className="text-xs text-ink-secondary leading-relaxed">
               Sistem hanya menyiapkan teks pengingat WhatsApp. Pengiriman dilakukan manual oleh pengelola.
             </span>
             <button
               onClick={handleCopy}
-              className="px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 shrink-0"
+              className={copied ? 'btn-mint shrink-0' : 'btn-primary shrink-0'}
             >
-              {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               <span>{copied ? 'Tersalin!' : 'Salin Teks'}</span>
             </button>
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm font-bold text-slate-900">Batas Hari Menunggak</h2>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-slate-900 text-white">Khusus Pemilik</span>
+        <div className="card card-hover p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div className="flex items-center gap-2.5">
+              <div className="icon-chip-peach w-9 h-9 rounded-xl">
+                <Clock className="w-4 h-4" />
+              </div>
+              <h2 className="text-[15px] font-bold text-ink-primary">Batas Hari Menunggak</h2>
+            </div>
+            <span className="badge-brand">Khusus Pemilik</span>
           </div>
-          <p className="text-xs text-slate-600 mb-3">
+          <p className="text-[13px] text-ink-secondary leading-relaxed mb-4">
             Tagihan berstatus Jatuh Tempo ditandai Menunggak setelah melewati batas hari ini dan penyewa sudah diingatkan. Tidak ada denda otomatis (AB-05).
           </p>
           <div className="flex items-center gap-3">
@@ -257,15 +331,15 @@ export default function TagihanPage() {
               min={1}
               value={batasHari}
               onChange={(e) => setBatasHari(Number(e.target.value))}
-              className="w-24 px-3 py-2 text-sm font-semibold border border-slate-300 rounded-lg"
+              className="input w-28 font-bold text-base nominal text-center"
             />
-            <span className="text-xs text-slate-600">hari setelah jatuh tempo</span>
+            <span className="text-[13px] font-medium text-ink-secondary">hari setelah jatuh tempo</span>
           </div>
           <button
             onClick={handleSimpanBatas}
-            className="mt-4 px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5"
+            className="btn-primary mt-5"
           >
-            <Save className="w-3.5 h-3.5" />
+            <Save className="w-4 h-4" />
             <span>Simpan Pengaturan</span>
           </button>
         </div>
